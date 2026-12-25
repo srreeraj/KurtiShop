@@ -49,3 +49,4 @@ npm-debug.log*
 # Docker
 Dockerfile*
 docker-compose*.yml
+kurti_store_backup.dump
