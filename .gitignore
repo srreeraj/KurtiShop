@@ -23,4 +23,4 @@ staticfiles/
 
 # Logs
 *.log
-kurti_store_backup.dump
+Kurtishop/kurti_store_backup.dump
