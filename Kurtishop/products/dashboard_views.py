@@ -63,7 +63,7 @@ def product_create(request):
                 attribute_formset.save()
                 _save_new_images(request, product)
             messages.success(request, "Product created successfully!")
-            return redirect("products_dashboard:product_edit", pk=product.pk)
+            return redirect("products_dashboard:product_list")
     else:
         form = ProductForm()
         variant_formset = ProductVariantFormSet(prefix="variants")

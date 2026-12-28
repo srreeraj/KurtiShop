@@ -144,13 +144,14 @@
         {{ variant_formset.management_form }}
         <div id="variant-rows" class="space-y-3">
             {% for vform in variant_formset %}
-                <div class="variant-row grid grid-cols-6 gap-3 items-center border-b border-gray-100 pb-3">
+                <div class="variant-row grid grid-cols-7 gap-3 items-center border-b border-gray-100 pb-3">
                     {% for hidden in vform.hidden_fields %}{{ hidden }}{% endfor %}
                     <div>{{ vform.size }}</div>
                     <div>{{ vform.color }}</div>
                     <div>{{ vform.price }}</div>
                     <div>{{ vform.discount_percentage }}</div>
                     <div>{{ vform.stock }}</div>
+                    <label class="flex items-center gap-2 text-sm text-gray-700">{{ vform.is_active }} Active</label>
                     <div class="flex items-center gap-2">
                         {% if vform.instance.pk %}
                             <label class="text-xs text-gray-500 flex items-center gap-1">
@@ -169,12 +170,13 @@
 
         <!-- Hidden template row for JS cloning -->
         <template id="variant-empty-form">
-            <div class="variant-row grid grid-cols-6 gap-3 items-center border-b border-gray-100 pb-3">
+            <div class="variant-row grid grid-cols-7 gap-3 items-center border-b border-gray-100 pb-3">
                 <div>{{ variant_formset.empty_form.size }}</div>
                 <div>{{ variant_formset.empty_form.color }}</div>
                 <div>{{ variant_formset.empty_form.price }}</div>
                 <div>{{ variant_formset.empty_form.discount_percentage }}</div>
                 <div>{{ variant_formset.empty_form.stock }}</div>
+                <label class="flex items-center gap-2 text-sm text-gray-700">{{ variant_formset.empty_form.is_active }} Active</label>
                 <div>
                     <button type="button" class="remove-variant-row text-gray-400 hover:text-red-600">
                         <i data-lucide="x" class="w-4 h-4"></i>
