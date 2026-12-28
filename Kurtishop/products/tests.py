@@ -73,4 +73,29 @@ class ProductDashboardTests(TestCase):
             r'name="variants-0-is_active"[^>]*checked',
         )
 
-# Create your tests here.
+
+class ProductDetailPageTests(TestCase):
+    def test_product_detail_renders_mobile_purchase_controls(self):
+        category = Category.objects.create(name="Detail Category")
+        size = Size.objects.create(name="M")
+        color = Color.objects.create(name="Green")
+        product = Product.objects.create(
+            category=category,
+            name="Detail Test Product",
+        )
+        ProductVariant.objects.create(
+            product=product,
+            size=size,
+            color=color,
+            price="100.00",
+            stock=3,
+        )
+
+        response = self.client.get(
+            reverse("product_detail", kwargs={"slug": product.slug})
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="add-to-cart-btn"')
+        self.assertContains(response, "flex-col gap-4 sm:flex-row")
+        self.assertContains(response, 'aria-pressed="true"')
