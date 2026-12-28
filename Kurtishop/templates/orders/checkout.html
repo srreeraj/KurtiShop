@@ -7,27 +7,27 @@
 
 <div class="bg-white min-h-screen">
 
-    <div class="max-w-7xl mx-auto px-6 lg:px-8 py-12">
-        <h1 class="text-4xl lg:text-5xl font-semibold text-gray-900 mb-2" style="font-family: 'Cormorant Garamond', serif;">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-semibold text-gray-900 mb-2" style="font-family: 'Cormorant Garamond', serif;">
             Secure Checkout
         </h1>
-        <p class="text-gray-500 mb-10">Complete your purchase in just a few steps.</p>
+        <p class="text-sm sm:text-base text-gray-500 mb-8 sm:mb-10">Complete your purchase in just a few steps.</p>
 
         <!-- Progress Bar -->
-        <div class="max-w-2xl mb-12">
-            <div id="progress-bar" class="flex items-center justify-between text-sm">
-                <div class="step flex items-center gap-2 text-red-600 font-medium" data-step="1">
-                    <div class="w-7 h-7 rounded-full border-2 border-red-600 flex items-center justify-center text-xs font-bold">1</div>
+        <div class="max-w-2xl mb-8 sm:mb-12">
+            <div id="progress-bar" class="flex items-center justify-between gap-1 text-xs sm:gap-0 sm:text-sm">
+                <div class="step flex shrink-0 items-center gap-1.5 text-red-600 font-medium sm:gap-2" data-step="1">
+                    <div class="flex h-7 w-7 items-center justify-center rounded-full border-2 border-red-600 text-xs font-bold">1</div>
                     <span>Contact</span>
                 </div>
-                <div class="flex-1 h-px bg-gray-200 mx-4"></div>
-                <div class="step flex items-center gap-2 text-gray-400" data-step="2">
-                    <div class="w-7 h-7 rounded-full border-2 border-gray-300 flex items-center justify-center text-xs font-bold">2</div>
+                <div class="mx-1 h-px flex-1 bg-gray-200 sm:mx-4"></div>
+                <div class="step flex shrink-0 items-center gap-1.5 text-gray-400 sm:gap-2" data-step="2">
+                    <div class="flex h-7 w-7 items-center justify-center rounded-full border-2 border-gray-300 text-xs font-bold">2</div>
                     <span>Shipping</span>
                 </div>
-                <div class="flex-1 h-px bg-gray-200 mx-4"></div>
-                <div class="step flex items-center gap-2 text-gray-400" data-step="3">
-                    <div class="w-7 h-7 rounded-full border-2 border-gray-300 flex items-center justify-center text-xs font-bold">3</div>
+                <div class="mx-1 h-px flex-1 bg-gray-200 sm:mx-4"></div>
+                <div class="step flex shrink-0 items-center gap-1.5 text-gray-400 sm:gap-2" data-step="3">
+                    <div class="flex h-7 w-7 items-center justify-center rounded-full border-2 border-gray-300 text-xs font-bold">3</div>
                     <span>Review & Pay</span>
                 </div>
             </div>
@@ -43,7 +43,7 @@
 
                     <!-- ==================== STEP 1: Contact ==================== -->
                     <div id="step-1" class="step-content">
-                        <div class="bg-white border border-gray-200 rounded-3xl p-8 shadow-sm">
+                        <div class="bg-white border border-gray-200 rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-sm">
                             <div class="flex items-center gap-3 mb-8">
                                 <div class="w-10 h-10 rounded-2xl bg-red-50 flex items-center justify-center">
                                     <i data-lucide="user" class="w-5 h-5 text-red-600"></i>
@@ -75,7 +75,7 @@
                             </div>
 
                             <button type="button" onclick="nextStep(2)"
-                                    class="mt-10 w-full bg-red-600 hover:bg-red-700 text-white font-medium py-4 rounded-2xl transition-all duration-200 flex items-center justify-center gap-2">
+                                    class="mt-8 sm:mt-10 min-h-12 w-full bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-semibold px-5 py-3 rounded-xl sm:rounded-2xl transition-all duration-200 flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-red-200">
                                 Continue to Shipping
                                 <i data-lucide="arrow-right" class="w-5 h-5"></i>
                             </button>
@@ -84,7 +84,7 @@
 
                     <!-- ==================== STEP 2: Shipping ==================== -->
                     <div id="step-2" class="step-content hidden">
-                        <div class="bg-white border border-gray-200 rounded-3xl p-8 shadow-sm">
+                        <div class="bg-white border border-gray-200 rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-sm">
                             <div class="flex items-center gap-3 mb-8">
                                 <div class="w-10 h-10 rounded-2xl bg-red-50 flex items-center justify-center">
                                     <i data-lucide="map-pin" class="w-5 h-5 text-red-600"></i>
@@ -131,13 +131,13 @@
                                 </div>
                             </div>
 
-                            <div class="flex gap-4 mt-10">
+                            <div class="mt-8 flex flex-col-reverse gap-3 sm:mt-10 sm:flex-row sm:gap-4">
                                 <button type="button" onclick="prevStep(1)"
-                                        class="flex-1 border border-gray-300 hover:bg-gray-50 py-4 rounded-2xl font-medium transition-all">
+                                        class="min-h-12 w-full flex-1 border border-gray-300 bg-white hover:bg-gray-50 active:bg-gray-100 px-5 py-3 rounded-xl sm:rounded-2xl font-medium transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-gray-200">
                                     Back
                                 </button>
                                 <button type="button" onclick="nextStep(3)"
-                                        class="flex-1 bg-red-600 hover:bg-red-700 text-white py-4 rounded-2xl font-medium transition-all">
+                                        class="min-h-12 w-full flex-1 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white px-5 py-3 rounded-xl sm:rounded-2xl font-semibold transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-red-200">
                                     Continue to Review
                                 </button>
                             </div>
@@ -146,7 +146,7 @@
 
                     <!-- ==================== STEP 3: Review & Pay ==================== -->
                     <div id="step-3" class="step-content hidden">
-                        <div class="bg-white border border-gray-200 rounded-3xl p-8 shadow-sm">
+                        <div class="bg-white border border-gray-200 rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-sm">
                             <div class="flex items-center gap-3 mb-8">
                                 <div class="w-10 h-10 rounded-2xl bg-red-50 flex items-center justify-center">
                                     <i data-lucide="credit-card" class="w-5 h-5 text-red-600"></i>
@@ -173,13 +173,13 @@
                                 </p>
                             </div>
 
-                            <div class="flex gap-4 mt-10">
+                            <div class="mt-8 flex flex-col-reverse gap-3 sm:mt-10 sm:flex-row sm:gap-4">
                                 <button type="button" onclick="prevStep(2)"
-                                        class="flex-1 border border-gray-300 hover:bg-gray-50 py-4 rounded-2xl font-medium transition-all">
+                                        class="min-h-12 w-full flex-1 border border-gray-300 bg-white hover:bg-gray-50 active:bg-gray-100 px-5 py-3 rounded-xl sm:rounded-2xl font-medium transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-gray-200">
                                     Back
                                 </button>
                                 <button type="submit"
-                                        class="flex-1 bg-red-600 hover:bg-red-700 text-white py-4 rounded-2xl font-semibold text-lg transition-all flex items-center justify-center gap-2">
+                                        class="min-h-12 w-full flex-1 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white px-5 py-3 rounded-xl sm:rounded-2xl font-semibold text-base sm:text-lg transition-all flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-red-200 disabled:cursor-not-allowed disabled:opacity-60">
                                     <i data-lucide="lock" class="w-5 h-5"></i>
                                     Pay Securely Now
                                 </button>
