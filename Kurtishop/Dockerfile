@@ -1,3 +1,17 @@
+FROM node:20-alpine AS tailwind-build
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY tailwind.config.js ./
+COPY templates ./templates
+COPY static/js ./static/js
+COPY static/css/tailwind.input.css ./static/css/tailwind.input.css
+RUN npm run build:css
+
+
 FROM python:3.11-slim
 
 # Prevent Python from creating .pyc files 
@@ -27,6 +41,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy the application code
 COPY . .
+COPY --from=tailwind-build /app/static/css/tailwind.css ./static/css/tailwind.css
 
 # Create directory for collected static files
 RUN mkdir -p /app/staticfiles

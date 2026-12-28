@@ -24,3 +24,7 @@ staticfiles/
 # Logs
 *.log
 Kurtishop/kurti_store_backup.dump
+
+# Tailwind build output
+Kurtishop/node_modules/
+Kurtishop/static/css/tailwind.css

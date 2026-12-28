@@ -104,6 +104,8 @@ class DashboardOverviewTests(TestCase):
         response = self.client.get(reverse("dashboard:home"))
 
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'href="/static/css/tailwind.css"')
+        self.assertNotContains(response, "cdn.tailwindcss.com")
         self.assertEqual(response.context["total_sales"], Decimal("200.00"))
         self.assertEqual(response.context["paid_order_count"], 1)
         self.assertEqual(response.context["average_order_value"], Decimal("200.00"))

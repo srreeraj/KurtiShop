@@ -7,6 +7,15 @@ from .base import *
 
 DEBUG = True
 
+# Development and tests serve source static files directly; production uses
+# WhiteNoise's manifest storage after collectstatic.
+STORAGES = {
+    **STORAGES,
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
+
 
 # ============================================================
 # SECURITY

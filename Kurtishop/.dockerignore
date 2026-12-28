@@ -45,6 +45,7 @@ htmlcov/
 # Node
 node_modules/
 npm-debug.log*
+static/css/tailwind.css
 
 # Docker
 Dockerfile*
