@@ -1,14 +1,18 @@
 # core/context_processors.py
+from urllib.parse import urlencode
+
+from django.urls import reverse
 
 def breadcrumbs(request):
     """Automatically generates breadcrumbs for all pages"""
     breadcrumbs_list = [{'name': 'Home', 'url': '/'}]
+    product_list_url = reverse('product_list')
     
     path = request.path.strip('/').split('/')
     
     # Shop / Product Listing
     if any(x in request.path for x in ['shop', 'products', 'product_list']):
-        breadcrumbs_list.append({'name': 'Shop', 'url': '/shop/'})
+        breadcrumbs_list.append({'name': 'Shop', 'url': product_list_url})
         
         # If category filter is active
         category_slug = request.GET.get('category')
@@ -18,12 +22,12 @@ def breadcrumbs(request):
             if category:
                 breadcrumbs_list.append({
                     'name': category.name, 
-                    'url': f'/shop/?category={category_slug}'
+                    'url': f'{product_list_url}?{urlencode({"category": category_slug})}'
                 })
 
     # Product Detail Page
     elif 'product' in request.path and len(path) > 1:
-        breadcrumbs_list.append({'name': 'Shop', 'url': '/shop/'})
+        breadcrumbs_list.append({'name': 'Shop', 'url': product_list_url})
         
         # We'll set the product name in the view itself (better UX)
         product = getattr(request, 'current_product', None)
