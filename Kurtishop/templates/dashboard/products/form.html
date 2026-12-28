@@ -5,85 +5,188 @@
 {% block page_title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-<form method="post" enctype="multipart/form-data" id="product-form">
+<form method="post" enctype="multipart/form-data" id="product-form" class="mx-auto max-w-6xl space-y-6 pb-8">
     {% csrf_token %}
 
-    <div class="flex justify-between items-center mb-6">
-        <h1 class="text-2xl font-semibold text-gray-900">{{ page_title }}</h1>
+    <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <p class="mb-2 text-sm text-gray-500">
+                <a href="{% url 'products_dashboard:product_list' %}" class="hover:text-red-600">Products</a>
+                <span class="mx-2 text-gray-300">/</span>
+                <span>{{ page_title }}</span>
+            </p>
+            <h1 class="text-3xl font-semibold tracking-tight text-gray-900">{{ page_title }}</h1>
+            <p class="mt-1 text-sm text-gray-500">
+                {% if product %}Update product details, inventory, and images.{% else %}Add the product details, variants, and images customers will see in your store.{% endif %}
+            </p>
+        </div>
         <div class="flex gap-3">
-            <a href="{% url 'products_dashboard:product_list' %}" class="px-6 py-3 rounded-2xl border border-gray-200 text-gray-600 font-medium">Cancel</a>
-            <button type="submit" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-2xl font-medium">Save Product</button>
-        </div>
-    </div>
-
-    <!-- Basic Info -->
-    <div class="bg-white rounded-3xl shadow-sm p-6 mb-6">
-        <h2 class="text-lg font-semibold text-gray-900 mb-4">Basic Information</h2>
-        <div class="grid grid-cols-2 gap-4">
-            <div class="col-span-2">
-                <label class="block text-sm font-medium text-gray-700 mb-1">Name</label>
-                {{ form.name }}
-                {{ form.name.errors }}
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Category</label>
-                {{ form.category }}
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Material</label>
-                {{ form.material }}
-            </div>
-            <div class="col-span-2">
-                <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
-                {{ form.description }}
-            </div>
-        </div>
-    </div>
-
-    <!-- Product Details -->
-    <div class="bg-white rounded-3xl shadow-sm p-6 mb-6">
-        <h2 class="text-lg font-semibold text-gray-900 mb-4">Details</h2>
-        <div class="grid grid-cols-3 gap-4">
-            <div><label class="block text-sm font-medium text-gray-700 mb-1">Occasion</label>{{ form.occasion }}</div>
-            <div><label class="block text-sm font-medium text-gray-700 mb-1">Pattern</label>{{ form.pattern }}</div>
-            <div><label class="block text-sm font-medium text-gray-700 mb-1">Fit</label>{{ form.fit }}</div>
-            <div><label class="block text-sm font-medium text-gray-700 mb-1">Sleeve</label>{{ form.sleeve }}</div>
-            <div><label class="block text-sm font-medium text-gray-700 mb-1">Neck</label>{{ form.neck }}</div>
-            <div><label class="block text-sm font-medium text-gray-700 mb-1">Length</label>{{ form.length }}</div>
-            <div><label class="block text-sm font-medium text-gray-700 mb-1">Yoke</label>{{ form.yoke }}</div>
-            <div><label class="block text-sm font-medium text-gray-700 mb-1">Back</label>{{ form.back }}</div>
-            <div class="flex items-center gap-2 mt-6">{{ form.lining }}<label class="text-sm text-gray-700">Has Lining</label></div>
-            <div class="col-span-3"><label class="block text-sm font-medium text-gray-700 mb-1">Wash Care</label>{{ form.wash_care }}</div>
-        </div>
-    </div>
-
-        <!-- Custom Attributes (for Jewellery etc.) -->
-    <div class="bg-white rounded-3xl shadow-sm p-6 mb-6">
-        <div class="flex justify-between items-center mb-4">
-            <div>
-                <h2 class="text-lg font-semibold text-gray-900">Custom Attributes</h2>
-                <p class="text-sm text-gray-500">Use for jewellery or any extra details (Metal, Stone, Weight, Purity…)</p>
-            </div>
-            <button type="button" id="add-attribute-btn" class="text-red-600 font-medium flex items-center gap-1">
-                <i data-lucide="plus" class="w-4 h-4"></i> Add Attribute
+            <a href="{% url 'products_dashboard:product_list' %}" class="inline-flex items-center justify-center rounded-xl border border-gray-200 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
+                Cancel
+            </a>
+            <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-red-100">
+                <i data-lucide="save" class="h-4 w-4"></i>
+                {% if product %}Save changes{% else %}Create product{% endif %}
             </button>
         </div>
+    </div>
 
+    {% if form.errors or variant_formset.non_form_errors or attribute_formset.non_form_errors %}
+        <div class="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">
+            <p class="font-semibold">Some details need your attention.</p>
+            <p class="mt-1">Review the highlighted fields below and submit the form again.</p>
+            {{ form.non_field_errors }}
+            {{ variant_formset.non_form_errors }}
+            {{ attribute_formset.non_form_errors }}
+        </div>
+    {% endif %}
+
+    <section class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+        <div class="border-b border-gray-100 px-5 py-5 sm:px-7">
+            <div class="flex items-start gap-3">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                    <i data-lucide="package" class="h-5 w-5"></i>
+                </span>
+                <div>
+                    <h2 class="font-semibold text-gray-900">Product information</h2>
+                    <p class="mt-1 text-sm text-gray-500">Start with the name, category, and details shoppers need to know.</p>
+                </div>
+            </div>
+        </div>
+        <div class="grid gap-5 p-5 sm:grid-cols-2 sm:p-7">
+            <div class="sm:col-span-2">
+                <label for="{{ form.name.id_for_label }}" class="mb-1.5 block text-sm font-medium text-gray-700">
+                    Product name <span class="text-red-600">*</span>
+                </label>
+                {{ form.name }}
+                {% if form.name.errors %}<p class="mt-1.5 text-sm text-red-600">{{ form.name.errors.0 }}</p>{% endif %}
+            </div>
+            <div>
+                <label for="{{ form.category.id_for_label }}" class="mb-1.5 block text-sm font-medium text-gray-700">
+                    Category <span class="text-red-600">*</span>
+                </label>
+                {{ form.category }}
+                {% if form.category.errors %}<p class="mt-1.5 text-sm text-red-600">{{ form.category.errors.0 }}</p>{% endif %}
+            </div>
+            <div>
+                <label for="{{ form.material.id_for_label }}" class="mb-1.5 block text-sm font-medium text-gray-700">Material</label>
+                {{ form.material }}
+                {% if form.material.errors %}<p class="mt-1.5 text-sm text-red-600">{{ form.material.errors.0 }}</p>{% endif %}
+            </div>
+            <div class="sm:col-span-2">
+                <label for="{{ form.description.id_for_label }}" class="mb-1.5 block text-sm font-medium text-gray-700">Description</label>
+                {{ form.description }}
+                {% if form.description.errors %}<p class="mt-1.5 text-sm text-red-600">{{ form.description.errors.0 }}</p>{% endif %}
+            </div>
+        </div>
+    </section>
+
+    <section class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+        <div class="border-b border-gray-100 px-5 py-5 sm:px-7">
+            <div class="flex items-start gap-3">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+                    <i data-lucide="shirt" class="h-5 w-5"></i>
+                </span>
+                <div>
+                    <h2 class="font-semibold text-gray-900">Style and care</h2>
+                    <p class="mt-1 text-sm text-gray-500">Add the attributes customers use to choose the right piece.</p>
+                </div>
+            </div>
+        </div>
+        <div class="grid gap-5 p-5 sm:grid-cols-2 lg:grid-cols-3 sm:p-7">
+            <div>
+                <label for="{{ form.occasion.id_for_label }}" class="mb-1.5 block text-sm font-medium text-gray-700">Occasion</label>
+                {{ form.occasion }}
+                {% if form.occasion.errors %}<p class="mt-1.5 text-sm text-red-600">{{ form.occasion.errors.0 }}</p>{% endif %}
+            </div>
+            <div>
+                <label for="{{ form.pattern.id_for_label }}" class="mb-1.5 block text-sm font-medium text-gray-700">Pattern</label>
+                {{ form.pattern }}
+                {% if form.pattern.errors %}<p class="mt-1.5 text-sm text-red-600">{{ form.pattern.errors.0 }}</p>{% endif %}
+            </div>
+            <div>
+                <label for="{{ form.fit.id_for_label }}" class="mb-1.5 block text-sm font-medium text-gray-700">Fit</label>
+                {{ form.fit }}
+                {% if form.fit.errors %}<p class="mt-1.5 text-sm text-red-600">{{ form.fit.errors.0 }}</p>{% endif %}
+            </div>
+            <div>
+                <label for="{{ form.sleeve.id_for_label }}" class="mb-1.5 block text-sm font-medium text-gray-700">Sleeve</label>
+                {{ form.sleeve }}
+                {% if form.sleeve.errors %}<p class="mt-1.5 text-sm text-red-600">{{ form.sleeve.errors.0 }}</p>{% endif %}
+            </div>
+            <div>
+                <label for="{{ form.neck.id_for_label }}" class="mb-1.5 block text-sm font-medium text-gray-700">Neck</label>
+                {{ form.neck }}
+                {% if form.neck.errors %}<p class="mt-1.5 text-sm text-red-600">{{ form.neck.errors.0 }}</p>{% endif %}
+            </div>
+            <div>
+                <label for="{{ form.length.id_for_label }}" class="mb-1.5 block text-sm font-medium text-gray-700">Length</label>
+                {{ form.length }}
+                {% if form.length.errors %}<p class="mt-1.5 text-sm text-red-600">{{ form.length.errors.0 }}</p>{% endif %}
+            </div>
+            <div>
+                <label for="{{ form.yoke.id_for_label }}" class="mb-1.5 block text-sm font-medium text-gray-700">Yoke</label>
+                {{ form.yoke }}
+                {% if form.yoke.errors %}<p class="mt-1.5 text-sm text-red-600">{{ form.yoke.errors.0 }}</p>{% endif %}
+            </div>
+            <div>
+                <label for="{{ form.back.id_for_label }}" class="mb-1.5 block text-sm font-medium text-gray-700">Back</label>
+                {{ form.back }}
+                {% if form.back.errors %}<p class="mt-1.5 text-sm text-red-600">{{ form.back.errors.0 }}</p>{% endif %}
+            </div>
+            <label class="flex min-h-12 items-center gap-3 rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-700">
+                {{ form.lining }}
+                <span>Has lining</span>
+            </label>
+            <div class="sm:col-span-2 lg:col-span-3">
+                <label for="{{ form.wash_care.id_for_label }}" class="mb-1.5 block text-sm font-medium text-gray-700">Wash care</label>
+                {{ form.wash_care }}
+                {% if form.wash_care.errors %}<p class="mt-1.5 text-sm text-red-600">{{ form.wash_care.errors.0 }}</p>{% endif %}
+            </div>
+        </div>
+    </section>
+
+    <section class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+        <div class="flex flex-col gap-4 border-b border-gray-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+            <div class="flex items-start gap-3">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+                    <i data-lucide="list-plus" class="h-5 w-5"></i>
+                </span>
+                <div>
+                    <h2 class="font-semibold text-gray-900">Custom attributes <span class="font-normal text-gray-400">(optional)</span></h2>
+                    <p class="mt-1 text-sm text-gray-500">Add extra information such as metal, stone, weight, or purity.</p>
+                </div>
+            </div>
+            <button type="button" id="add-attribute-btn" class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700">
+                <i data-lucide="plus" class="h-4 w-4"></i> Add attribute
+            </button>
+        </div>
         {{ attribute_formset.management_form }}
-        <div id="attribute-rows" class="space-y-3">
+        <div class="space-y-3 p-5 sm:p-7" id="attribute-rows">
+            <div class="hidden grid-cols-[1fr_1fr_7rem] gap-3 px-1 text-xs font-semibold uppercase tracking-wide text-gray-500 sm:grid">
+                <span>Attribute</span><span>Value</span><span>Action</span>
+            </div>
             {% for aform in attribute_formset %}
-                <div class="attribute-row grid grid-cols-12 gap-3 items-center border-b border-gray-100 pb-3">
+                <div class="attribute-row grid grid-cols-1 gap-3 rounded-xl border border-gray-200 p-4 sm:grid-cols-[1fr_1fr_7rem] sm:items-center">
                     {% for hidden in aform.hidden_fields %}{{ hidden }}{% endfor %}
-                    <div class="col-span-5">{{ aform.name }}</div>
-                    <div class="col-span-5">{{ aform.value }}</div>
-                    <div class="col-span-2 flex items-center gap-2">
+                    <div>
+                        <label class="sr-only" for="{{ aform.name.id_for_label }}">Attribute</label>
+                        {{ aform.name }}
+                        {% if aform.name.errors %}<p class="mt-1 text-sm text-red-600">{{ aform.name.errors.0 }}</p>{% endif %}
+                    </div>
+                    <div>
+                        <label class="sr-only" for="{{ aform.value.id_for_label }}">Value</label>
+                        {{ aform.value }}
+                        {% if aform.value.errors %}<p class="mt-1 text-sm text-red-600">{{ aform.value.errors.0 }}</p>{% endif %}
+                    </div>
+                    <div class="flex justify-end sm:justify-start">
                         {% if aform.instance.pk %}
-                            <label class="text-xs text-gray-500 flex items-center gap-1">
+                            <label class="inline-flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-600 hover:bg-red-50 hover:text-red-700">
                                 {{ aform.DELETE }} Remove
                             </label>
                         {% else %}
-                            <button type="button" class="remove-attribute-row text-gray-400 hover:text-red-600">
-                                <i data-lucide="x" class="w-4 h-4"></i>
+                            <button type="button" class="remove-attribute-row inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-500 transition hover:bg-red-50 hover:text-red-700" aria-label="Remove attribute">
+                                <i data-lucide="x" class="h-4 w-4"></i><span>Remove</span>
                             </button>
                         {% endif %}
                     </div>
@@ -91,118 +194,180 @@
                 </div>
             {% endfor %}
         </div>
-
-        <!-- Hidden template for JS -->
         <template id="attribute-empty-form">
-            <div class="attribute-row grid grid-cols-12 gap-3 items-center border-b border-gray-100 pb-3">
-                {% for hidden in attribute_formset.empty_form.hidden_fields %}
-                    {{ hidden }}
-                {% endfor %}
-                <div class="col-span-5">{{ attribute_formset.empty_form.name }}</div>
-                <div class="col-span-5">{{ attribute_formset.empty_form.value }}</div>
-                <div class="col-span-2">
-                    <button type="button" class="remove-attribute-row text-gray-400 hover:text-red-600">
-                        <i data-lucide="x" class="w-4 h-4"></i>
+            <div class="attribute-row grid grid-cols-1 gap-3 rounded-xl border border-gray-200 p-4 sm:grid-cols-[1fr_1fr_7rem] sm:items-center">
+                {% for hidden in attribute_formset.empty_form.hidden_fields %}{{ hidden }}{% endfor %}
+                <div>
+                    <label class="sr-only" for="{{ attribute_formset.empty_form.name.id_for_label }}">Attribute</label>
+                    {{ attribute_formset.empty_form.name }}
+                </div>
+                <div>
+                    <label class="sr-only" for="{{ attribute_formset.empty_form.value.id_for_label }}">Value</label>
+                    {{ attribute_formset.empty_form.value }}
+                </div>
+                <div class="flex justify-end sm:justify-start">
+                    <button type="button" class="remove-attribute-row inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-500 transition hover:bg-red-50 hover:text-red-700" aria-label="Remove attribute">
+                        <i data-lucide="x" class="h-4 w-4"></i><span>Remove</span>
                     </button>
                 </div>
             </div>
         </template>
-    </div>
-    <!-- Marketing -->
-    <div class="bg-white rounded-3xl shadow-sm p-6 mb-6">
-        <h2 class="text-lg font-semibold text-gray-900 mb-4">Marketing</h2>
-        <div class="grid grid-cols-2 gap-4">
-            <div><label class="block text-sm font-medium text-gray-700 mb-1">Tags</label>{{ form.tags }}</div>
-            <div class="flex items-center gap-6 mt-6">
-                <label class="flex items-center gap-2 text-sm text-gray-700">{{ form.is_featured }} Featured</label>
-                <label class="flex items-center gap-2 text-sm text-gray-700">{{ form.is_new_arrival }} New Arrival</label>
-                <label class="flex items-center gap-2 text-sm text-gray-700">{{ form.is_active }} Active</label>
+    </section>
+
+    <section class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+        <div class="border-b border-gray-100 px-5 py-5 sm:px-7">
+            <div class="flex items-start gap-3">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                    <i data-lucide="tags" class="h-5 w-5"></i>
+                </span>
+                <div>
+                    <h2 class="font-semibold text-gray-900">Visibility and marketing</h2>
+                    <p class="mt-1 text-sm text-gray-500">Control where the product appears in your store.</p>
+                </div>
             </div>
         </div>
-    </div>
+        <div class="space-y-5 p-5 sm:p-7">
+            <div>
+                <label for="{{ form.tags.id_for_label }}" class="mb-1.5 block text-sm font-medium text-gray-700">Product tags</label>
+                {{ form.tags }}
+                {% if form.tags.errors %}<p class="mt-1.5 text-sm text-red-600">{{ form.tags.errors.0 }}</p>{% endif %}
+                {% if form.tags.help_text %}<p class="mt-1.5 text-xs text-gray-500">{{ form.tags.help_text }}</p>{% endif %}
+            </div>
+            <div class="grid gap-3 sm:grid-cols-3">
+                <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 p-4 transition hover:border-red-200 hover:bg-red-50/40">
+                    {{ form.is_featured }}
+                    <span><span class="block text-sm font-medium text-gray-800">Featured</span><span class="mt-0.5 block text-xs text-gray-500">Highlight this product in the store.</span></span>
+                </label>
+                <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 p-4 transition hover:border-red-200 hover:bg-red-50/40">
+                    {{ form.is_new_arrival }}
+                    <span><span class="block text-sm font-medium text-gray-800">New arrival</span><span class="mt-0.5 block text-xs text-gray-500">Mark this as a recently added item.</span></span>
+                </label>
+                <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 p-4 transition hover:border-red-200 hover:bg-red-50/40">
+                    {{ form.is_active }}
+                    <span><span class="block text-sm font-medium text-gray-800">Active product</span><span class="mt-0.5 block text-xs text-gray-500">Allow customers to see this product.</span></span>
+                </label>
+            </div>
+        </div>
+    </section>
 
-    <!-- Delivery Restriction -->
-    <div class="bg-white rounded-3xl shadow-sm p-6 mb-6">
-        <h2 class="text-lg font-semibold text-gray-900 mb-2">Delivery Restriction (Pincodes)</h2>
-        <p class="text-sm text-gray-500 mb-4">
-            Leave empty = this product is available in <strong>all</strong> serviceable pincodes.<br>
-            Select specific pincodes if this product can only be delivered to certain areas.
-        </p>
+    <section class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+        <div class="border-b border-gray-100 px-5 py-5 sm:px-7">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-start gap-3">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                        <i data-lucide="map-pin" class="h-5 w-5"></i>
+                    </span>
+                    <div>
+                        <h2 class="font-semibold text-gray-900">Delivery availability</h2>
+                        <p class="mt-1 text-sm text-gray-500">Choose whether this product can ship to specific pincodes.</p>
+                    </div>
+                </div>
+                <span class="w-fit rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-600">Optional</span>
+            </div>
+        </div>
+        <div class="p-5 sm:p-7">
+            <p class="mb-3 text-sm text-gray-600">Leave this empty to make the product available in all serviceable areas. Select pincodes to restrict delivery.</p>
+            <label for="{{ form.allowed_pincodes.id_for_label }}" class="sr-only">Allowed delivery pincodes</label>
             {{ form.allowed_pincodes }}
-            {{ form.allowed_pincodes.errors }}
-    </div>
-    
-    <!-- Variants -->
-    <div class="bg-white rounded-3xl shadow-sm p-6 mb-6">
-        <div class="flex justify-between items-center mb-4">
-            <h2 class="text-lg font-semibold text-gray-900">Variants (Size × Color × Price × Stock)</h2>
-            <button type="button" id="add-variant-btn" class="text-red-600 font-medium flex items-center gap-1">
-                <i data-lucide="plus" class="w-4 h-4"></i> Add Variant
+            {% if form.allowed_pincodes.errors %}<p class="mt-1.5 text-sm text-red-600">{{ form.allowed_pincodes.errors.0 }}</p>{% endif %}
+            {% if form.allowed_pincodes.help_text %}<p class="mt-1.5 text-xs text-gray-500">{{ form.allowed_pincodes.help_text }}</p>{% endif %}
+        </div>
+    </section>
+
+    <section class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+        <div class="flex flex-col gap-4 border-b border-gray-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+            <div class="flex items-start gap-3">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                    <i data-lucide="layers-3" class="h-5 w-5"></i>
+                </span>
+                <div>
+                    <h2 class="font-semibold text-gray-900">Variants and inventory</h2>
+                    <p class="mt-1 text-sm text-gray-500">Each size and color combination has its own price and stock.</p>
+                </div>
+            </div>
+            <button type="button" id="add-variant-btn" class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700">
+                <i data-lucide="plus" class="h-4 w-4"></i> Add variant
             </button>
         </div>
-
         {{ variant_formset.management_form }}
-        <div id="variant-rows" class="space-y-3">
-            {% for vform in variant_formset %}
-                <div class="variant-row grid grid-cols-7 gap-3 items-center border-b border-gray-100 pb-3">
-                    {% for hidden in vform.hidden_fields %}{{ hidden }}{% endfor %}
-                    <div>{{ vform.size }}</div>
-                    <div>{{ vform.color }}</div>
-                    <div>{{ vform.price }}</div>
-                    <div>{{ vform.discount_percentage }}</div>
-                    <div>{{ vform.stock }}</div>
-                    <label class="flex items-center gap-2 text-sm text-gray-700">{{ vform.is_active }} Active</label>
-                    <div class="flex items-center gap-2">
-                        {% if vform.instance.pk %}
-                            <label class="text-xs text-gray-500 flex items-center gap-1">
-                                {{ vform.DELETE }} Remove
-                            </label>
-                        {% else %}
-                            <button type="button" class="remove-variant-row text-gray-400 hover:text-red-600">
-                                <i data-lucide="x" class="w-4 h-4"></i>
-                            </button>
-                        {% endif %}
-                    </div>
-                    {{ vform.non_field_errors }}
+        {% if variant_formset.non_form_errors %}<div class="mx-5 mt-5 rounded-xl bg-red-50 p-3 text-sm text-red-700 sm:mx-7">{{ variant_formset.non_form_errors }}</div>{% endif %}
+        <div class="overflow-x-auto p-5 sm:p-7">
+            <div class="min-w-[980px]">
+                <div class="grid grid-cols-7 gap-3 px-1 pb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    <span>Size</span><span>Color</span><span>Price</span><span>Discount %</span><span>Stock</span><span>Status</span><span>Action</span>
                 </div>
-            {% endfor %}
+                <div id="variant-rows" class="space-y-3">
+                    {% for vform in variant_formset %}
+                        <div class="variant-row grid grid-cols-7 items-start gap-3 rounded-xl border border-gray-200 p-3">
+                            {% for hidden in vform.hidden_fields %}{{ hidden }}{% endfor %}
+                            <div>{{ vform.size }}{% if vform.size.errors %}<p class="mt-1 text-xs text-red-600">{{ vform.size.errors.0 }}</p>{% endif %}</div>
+                            <div>{{ vform.color }}{% if vform.color.errors %}<p class="mt-1 text-xs text-red-600">{{ vform.color.errors.0 }}</p>{% endif %}</div>
+                            <div>{{ vform.price }}{% if vform.price.errors %}<p class="mt-1 text-xs text-red-600">{{ vform.price.errors.0 }}</p>{% endif %}</div>
+                            <div>{{ vform.discount_percentage }}{% if vform.discount_percentage.errors %}<p class="mt-1 text-xs text-red-600">{{ vform.discount_percentage.errors.0 }}</p>{% endif %}</div>
+                            <div>{{ vform.stock }}{% if vform.stock.errors %}<p class="mt-1 text-xs text-red-600">{{ vform.stock.errors.0 }}</p>{% endif %}</div>
+                            <label class="inline-flex min-h-11 items-center gap-2 text-sm text-gray-700">{{ vform.is_active }} Active</label>
+                            <div class="flex min-h-11 items-center justify-center">
+                                {% if vform.instance.pk %}
+                                    <label class="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-2 text-xs text-gray-500 hover:bg-red-50 hover:text-red-700">
+                                        {{ vform.DELETE }} Remove
+                                    </label>
+                                {% else %}
+                                    <button type="button" class="remove-variant-row rounded-lg p-2 text-gray-400 transition hover:bg-red-50 hover:text-red-700" aria-label="Remove variant">
+                                        <i data-lucide="x" class="h-4 w-4"></i>
+                                    </button>
+                                {% endif %}
+                            </div>
+                            {% if vform.non_field_errors %}<div class="col-span-7 text-sm text-red-600">{{ vform.non_field_errors }}</div>{% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
         </div>
-
-        <!-- Hidden template row for JS cloning -->
         <template id="variant-empty-form">
-            <div class="variant-row grid grid-cols-7 gap-3 items-center border-b border-gray-100 pb-3">
+            <div class="variant-row grid grid-cols-7 items-start gap-3 rounded-xl border border-gray-200 p-3">
+                {% for hidden in variant_formset.empty_form.hidden_fields %}{{ hidden }}{% endfor %}
                 <div>{{ variant_formset.empty_form.size }}</div>
                 <div>{{ variant_formset.empty_form.color }}</div>
                 <div>{{ variant_formset.empty_form.price }}</div>
                 <div>{{ variant_formset.empty_form.discount_percentage }}</div>
                 <div>{{ variant_formset.empty_form.stock }}</div>
-                <label class="flex items-center gap-2 text-sm text-gray-700">{{ variant_formset.empty_form.is_active }} Active</label>
-                <div>
-                    <button type="button" class="remove-variant-row text-gray-400 hover:text-red-600">
-                        <i data-lucide="x" class="w-4 h-4"></i>
+                <label class="inline-flex min-h-11 items-center gap-2 text-sm text-gray-700">{{ variant_formset.empty_form.is_active }} Active</label>
+                <div class="flex min-h-11 items-center justify-center">
+                    <button type="button" class="remove-variant-row rounded-lg p-2 text-gray-400 transition hover:bg-red-50 hover:text-red-700" aria-label="Remove variant">
+                        <i data-lucide="x" class="h-4 w-4"></i>
                     </button>
                 </div>
             </div>
         </template>
-    </div>
+    </section>
 
-    <!-- Images -->
-    <div class="bg-white rounded-3xl shadow-sm p-6 mb-6">
-        <h2 class="text-lg font-semibold text-gray-900 mb-4">Images</h2>
-
+    <section class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+        <div class="border-b border-gray-100 px-5 py-5 sm:px-7">
+            <div class="flex items-start gap-3">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-pink-50 text-pink-600">
+                    <i data-lucide="image" class="h-5 w-5"></i>
+                </span>
+                <div>
+                    <h2 class="font-semibold text-gray-900">Product images</h2>
+                    <p class="mt-1 text-sm text-gray-500">Upload clear photos for each color. Views are assigned in upload order.</p>
+                </div>
+            </div>
+        </div>
+        <div class="space-y-6 p-5 sm:p-7">
         {% if images_by_color %}
             {% for color, images in images_by_color.items %}
-            <div class="mb-6">
-                <p class="font-medium text-gray-700 mb-2">{{ color.name }}</p>
-                <div class="flex flex-wrap gap-3">
+            <div>
+                <h3 class="mb-3 text-sm font-semibold text-gray-800">{{ color.name }}</h3>
+                <div class="flex flex-wrap gap-4">
                     {% for img in images %}
-                    <div class="relative w-24 h-24">
-                        <img src="{{ img.image.url }}" class="w-24 h-24 object-cover rounded-xl">
-                        <span class="absolute bottom-1 left-1 bg-black/60 text-white text-[10px] px-1.5 py-0.5 rounded">{{ img.get_view_display }}</span>
-                        <label class="absolute top-1 right-1 bg-white rounded-full p-1 cursor-pointer">
-                            <input type="checkbox" name="delete_image" value="{{ img.id }}" class="hidden peer">
-                            <i data-lucide="trash-2" class="w-3 h-3 text-red-600 peer-checked:hidden"></i>
-                            <i data-lucide="rotate-ccw" class="w-3 h-3 text-gray-400 hidden peer-checked:block"></i>
+                    <div class="group relative">
+                        <img src="{{ img.image.url }}" class="h-24 w-24 rounded-xl border border-gray-200 object-cover" alt="{{ product.name }} - {{ color.name }} - {{ img.get_view_display }}">
+                        <span class="absolute bottom-1 left-1 rounded-md bg-gray-900/75 px-2 py-1 text-[10px] font-medium text-white">{{ img.get_view_display }}</span>
+                        <label class="absolute right-1 top-1 inline-flex cursor-pointer items-center gap-1 rounded-lg bg-white/95 p-2 text-red-600 shadow-sm transition hover:bg-red-50" title="Mark image for removal">
+                            <input type="checkbox" name="delete_image" value="{{ img.id }}" class="peer sr-only">
+                            <i data-lucide="trash-2" class="h-4 w-4 peer-checked:hidden"></i>
+                            <i data-lucide="rotate-ccw" class="hidden h-4 w-4 text-gray-500 peer-checked:block"></i>
+                            <span class="sr-only">Mark image for removal</span>
                         </label>
                     </div>
                     {% endfor %}
@@ -210,31 +375,43 @@
             </div>
             {% endfor %}
         {% endif %}
-
         <div id="image-blocks" class="space-y-4"></div>
-        <button type="button" id="add-image-block-btn" class="text-red-600 font-medium flex items-center gap-1 mt-2">
-            <i data-lucide="plus" class="w-4 h-4"></i> Add Images for a Color
+        <button type="button" id="add-image-block-btn" class="inline-flex items-center gap-2 rounded-xl border border-dashed border-gray-300 px-4 py-3 text-sm font-medium text-gray-700 transition hover:border-red-300 hover:bg-red-50 hover:text-red-700">
+            <i data-lucide="plus" class="h-4 w-4"></i> Add images for a color
         </button>
-
         <template id="image-block-template">
-            <div class="image-block border border-gray-200 rounded-2xl p-4">
-                <div class="flex justify-between items-center mb-3">
-                    <select name="image_block_color" class="rounded-xl border-gray-200 py-2 px-3">
-                        <option value="">— Select Color —</option>
-                        {% for color in colors %}
-                        <option value="{{ color.id }}">{{ color.name }}</option>
-                        {% endfor %}
-                    </select>
-                    <button type="button" class="remove-image-block text-gray-400 hover:text-red-600">
-                        <i data-lucide="x" class="w-4 h-4"></i>
+            <div class="image-block rounded-xl border border-gray-200 bg-gray-50 p-4">
+                <div class="mb-3 flex items-center justify-between gap-3">
+                    <label class="flex items-center gap-2 text-sm font-medium text-gray-700">
+                        Color
+                        <select name="image_block_color" class="rounded-xl border-gray-200 bg-white px-3 py-2.5 text-sm focus:border-red-500 focus:ring-red-500">
+                            <option value="">Select color</option>
+                            {% for color in colors %}
+                            <option value="{{ color.id }}">{{ color.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <button type="button" class="remove-image-block rounded-lg p-2 text-gray-400 transition hover:bg-red-100 hover:text-red-700" aria-label="Remove image upload">
+                        <i data-lucide="x" class="h-4 w-4"></i>
                     </button>
                 </div>
-                <input type="file" name="image_block_files___INDEX__" multiple accept="image/*"
-                       class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-2xl file:border-0 file:text-sm file:font-medium file:bg-red-50 file:text-red-700 hover:file:bg-red-100">
-                <p class="text-xs text-gray-400 mt-1">Views (front, back, side...) are assigned automatically in upload order.</p>
-                <div class="image-preview flex flex-wrap gap-2 mt-3"></div>
+                <input type="file" name="image_block_files___INDEX__" multiple accept="image/*" aria-label="Choose product images"
+                       class="block w-full rounded-xl border border-gray-200 bg-white text-sm text-gray-600 file:mr-4 file:cursor-pointer file:border-0 file:bg-red-50 file:px-4 file:py-3 file:font-medium file:text-red-700 hover:file:bg-red-100">
+                <p class="mt-2 text-xs text-gray-500">Select up to 7 photos for this color; views are assigned in upload order.</p>
+                <div class="image-preview mt-3 flex flex-wrap gap-2"></div>
             </div>
         </template>
+        </div>
+    </section>
+
+    <div class="sticky bottom-0 z-10 -mx-5 flex flex-col-reverse gap-3 border-t border-gray-200 bg-white/95 px-5 py-4 shadow-[0_-8px_24px_rgba(15,23,42,0.06)] backdrop-blur sm:-mx-8 sm:flex-row sm:justify-end sm:px-8">
+        <a href="{% url 'products_dashboard:product_list' %}" class="inline-flex items-center justify-center rounded-xl border border-gray-200 bg-white px-5 py-3 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
+            Cancel
+        </a>
+        <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-red-100">
+            <i data-lucide="save" class="h-4 w-4"></i>
+            {% if product %}Save changes{% else %}Create product{% endif %}
+        </button>
     </div>
 </form>
 {% endblock %}
