@@ -17,21 +17,23 @@
     </div>
 </section> -->
 
-<section class="py-16 bg-white">
+<section class="bg-white py-8 sm:py-12 lg:py-16">
     <div class="max-w-7xl mx-auto px-5">
-        <div class="grid lg:grid-cols-12 gap-12">
+        <div class="grid gap-8 lg:grid-cols-12 lg:gap-12">
 
             <!-- ===================== IMAGE GALLERY ===================== -->
             <div class="lg:col-span-7">
-                <div class="flex gap-6">
+                <div class="flex flex-col-reverse gap-3 sm:flex-row sm:gap-5 lg:gap-6">
 
-                    <!-- Vertical Thumbnails -->
-                    <div class="flex flex-col gap-4 w-20" id="thumbnail-container">
+                    <!-- Thumbnails -->
+                    <div class="flex w-full flex-row gap-3 overflow-x-auto pb-1 sm:w-20 sm:flex-col sm:overflow-x-visible sm:pb-0" id="thumbnail-container">
                         {% for image in default_images %}
-                        <div onclick="changeMainImage(this)" 
-                             class="thumbnail cursor-pointer rounded-xl overflow-hidden border-2 border-transparent hover:border-red-400 transition-all {% if forloop.first %}border-red-600{% endif %}">
-                            <img src="{{ image.image.url }}" class="w-full aspect-square object-cover">
-                        </div>
+                        <button type="button" onclick="changeMainImage(this)"
+                                aria-label="View product image {{ forloop.counter }}"
+                                aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                                class="thumbnail aspect-square w-16 shrink-0 cursor-pointer overflow-hidden rounded-xl border-2 border-transparent transition-all hover:border-red-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 sm:w-full {% if forloop.first %}border-red-600{% endif %}">
+                            <img src="{{ image.image.url }}" alt="{{ product.name }} image {{ forloop.counter }}" class="h-full w-full object-cover">
+                        </button>
                         {% endfor %}
                     </div>
 
@@ -41,7 +43,7 @@
                             <img id="main-image" 
                                  src="{{ product.images.first.image.url }}"
                                  alt="{{ product.name }}"
-                                 class="w-full h-auto object-cover">
+                                 class="aspect-[4/5] w-full object-cover sm:aspect-auto">
                         </div>
                     </div>
                 </div>
@@ -50,14 +52,14 @@
             <!-- ===================== PRODUCT INFO ===================== -->
             <div class="lg:col-span-5">
 
-                <h1 class="text-4xl font-bold text-gray-900">{{ product.name }}</h1>
+                <h1 class="text-3xl font-bold leading-tight text-gray-900 sm:text-4xl">{{ product.name }}</h1>
                 <p class="text-red-600 mt-1">{{ product.category.name }}</p>
 
                 <!-- Selected Color Name -->
                 <p id="selected-color-name" class="text-lg font-medium text-gray-700 mt-2 min-h-[28px]"></p>
 
                 <!-- Price -->
-                <div id="price-container" class="mt-6 flex items-center gap-4">
+                <div id="price-container" class="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 sm:mt-6 sm:gap-4">
                     {% with variant=product.variants.first %}
                     <span class="text-4xl font-bold text-red-600">₹{{ variant.discounted_price }}</span>
                     {% if variant.discount_percentage > 0 %}
@@ -69,29 +71,31 @@
                 <!-- Pincode Checker -->
                 <div class="mt-6 p-5 bg-gray-50 rounded-2xl border border-gray-200">
                     <p class="text-sm font-medium text-gray-700 mb-3">Check delivery availability</p>
-                    <div class="flex gap-3">
-                        <input type="text" id="pincode-input" maxlength="6" placeholder="Enter 6-digit pincode"
-                            class="flex-1 h-12 px-4 rounded-xl border border-gray-300 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100">
-                        <button type="button" 
+                    <div class="flex gap-2 sm:gap-3">
+                        <input type="text" id="pincode-input" maxlength="6" inputmode="numeric" autocomplete="postal-code"
+                            aria-label="6-digit delivery pincode" placeholder="Enter 6-digit pincode"
+                            class="h-12 min-w-0 flex-1 rounded-xl border border-gray-300 px-4 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100">
+                        <button type="button"
                             id="check-pincode-btn"
                             data-product-id="{{ product.id }}"
-                            class="px-6 h-12 bg-gray-900 hover:bg-gray-800 text-white rounded-xl font-medium">
+                            class="h-12 min-w-20 shrink-0 rounded-xl bg-gray-900 px-4 font-medium text-white transition hover:bg-gray-800 focus:outline-none focus-visible:ring-4 focus-visible:ring-gray-300 sm:px-6">
                             Check
                         </button>
                     </div>
                     <p id="pincode-result" class="text-sm mt-3 min-h-[20px]"></p>
                 </div>
 
-                <hr class="my-8">
+                <hr class="my-6 sm:my-8">
 
                 <!-- Color Selection -->
-                <div class="mb-8">
-                    <h3 class="font-semibold mb-4">Select Color</h3>
+                <div class="mb-6 sm:mb-8">
+                    <h3 class="mb-3 font-semibold sm:mb-4">Select Color</h3>
                     <div class="flex flex-wrap gap-3" id="color-options">
                         {% for item in variants_by_color %}
-                            <button onclick="selectColor(this, {{ item.color.id }})" 
+                            <button type="button" onclick="selectColor(this, {{ item.color.id }})"
+                                aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
                                 data-color-id="{{ item.color.id }}"
-                                class="color-swatch px-5 py-3 border-2 rounded-2xl text-sm font-medium transition-all hover:border-red-500 hover:bg-red-50 {% if forloop.first %}border-red-600 bg-red-50{% endif %}">
+                                class="color-swatch min-h-11 rounded-xl border-2 px-4 py-2.5 text-sm font-medium transition-all hover:border-red-500 hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 sm:rounded-2xl sm:px-5 sm:py-3 {% if forloop.first %}border-red-600 bg-red-50{% else %}border-gray-200{% endif %}">
                                 {{ item.color.name }}
                             </button>
                         {% endfor %}
@@ -99,40 +103,40 @@
                 </div>
 
                 <!-- Size Selection -->
-                <div class="mb-8">
-                    <div class="flex justify-between mb-3">
+                <div class="mb-6 sm:mb-8">
+                    <div class="mb-3 flex items-center justify-between gap-3">
                         <h3 class="font-semibold">Select Size</h3>
-                        <a href="#" class="text-red-600 text-sm hover:underline">Size Guide</a>
                     </div>
-                    <div class="flex flex-wrap gap-3" id="size-options">
+                    <div class="flex flex-wrap gap-2.5 sm:gap-3" id="size-options" aria-label="Available sizes">
                         <!-- Dynamically populated -->
                     </div>
                 </div>
 
                 <!-- Quantity + Add to Cart -->
-                <div class="flex gap-4 items-end mb-8">
+                <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end">
                     <div>
-                        <p class="text-sm text-gray-500 mb-2">Quantity</p>
-                        <div class="flex items-center border border-gray-300 rounded-2xl">
-                            <button onclick="changeQty(-1)" 
-                                class="qty-minus w-12 h-12 text-2xl font-light hover:bg-gray-100 rounded-l-2xl transition-colors"
+                        <label for="quantity" class="mb-2 block text-sm text-gray-500">Quantity</label>
+                        <div class="inline-flex w-fit items-center border border-gray-300 rounded-2xl">
+                            <button type="button" onclick="changeQty(-1)"
+                                aria-label="Decrease quantity"
+                                class="qty-minus h-12 w-12 rounded-l-2xl text-2xl font-light transition-colors hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-red-500 disabled:cursor-not-allowed disabled:opacity-40"
                                 disabled>
                                 -
                             </button>
         
-                        <input id="quantity" type="number" value="1" readonly
-                            class="w-16 text-center text-xl font-semibold focus:outline-none"
-                            oninput="updateQuantityButtons(); showStockInfo(); updateURL();">
+                        <input id="quantity" type="number" value="1" readonly aria-live="polite" aria-label="Selected quantity"
+                            class="w-14 text-center text-lg font-semibold focus:outline-none">
         
-                        <button onclick="changeQty(1)" 
-                            class="qty-plus w-12 h-12 text-2xl font-light hover:bg-gray-100 rounded-r-2xl transition-colors"
+                        <button type="button" onclick="changeQty(1)"
+                            aria-label="Increase quantity"
+                            class="qty-plus h-12 w-12 rounded-r-2xl text-2xl font-light transition-colors hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-red-500 disabled:cursor-not-allowed disabled:opacity-40"
                         >+</button>
                         </div>
-                        <div id="stock-info" class="text-sm mt-1 min-h-[20px]"></div>
+                        <div id="stock-info" class="mt-1 min-h-[20px] text-sm" aria-live="polite"></div>
                     </div>
 
-                    <button onclick="addToCartDetail()" 
-                            class="flex-1 bg-red-600 hover:bg-red-700 text-white h-14 rounded-2xl font-semibold tracking-widest text-lg transition-all">
+                    <button type="button" id="add-to-cart-btn" onclick="addToCartDetail()"
+                            class="min-h-14 w-full rounded-xl bg-red-600 px-5 py-3 text-base font-semibold tracking-wide text-white transition-all hover:bg-red-700 active:bg-red-800 focus:outline-none focus-visible:ring-4 focus-visible:ring-red-200 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-1 sm:rounded-2xl sm:text-lg">
                         ADD TO CART
                     </button>
                 </div>
@@ -141,26 +145,26 @@
                 <div class="space-y-4">
                     <!-- Description -->
                     <div class="border border-gray-200 rounded-2xl overflow-hidden">
-                        <button onclick="toggleAccordion(this)"
-                            class="w-full px-6 py-5 text-left font-medium flex justify-between items-center hover:bg-gray-50"
+                        <button type="button" onclick="toggleAccordion(this)" aria-expanded="false"
+                            class="flex min-h-14 w-full items-center justify-between gap-4 px-5 py-4 text-left font-medium transition-colors hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-red-500 sm:px-6 sm:py-5"
                         >
                             <span>Product Description</span>
                             <span class="text-xl transition-transform">+</span>
                         </button>
-                        <div class="accordion-content px-6 pb-6 text-gray-600 leading-relaxed hidden">
+                        <div class="accordion-content px-5 pb-5 text-gray-600 leading-relaxed hidden sm:px-6 sm:pb-6">
                             {{ product.description | linebreaks}}
                         </div>
                     </div>
 
                     <!-- Details -->
                     <div class="border border-gray-200 rounded-2xl overflow-hidden">
-                        <button onclick="toggleAccordion(this)"
-                            class="w-full px-6 py-5 text-left font-medium flex justify-between items-center hover:bg-gray-50"
+                        <button type="button" onclick="toggleAccordion(this)" aria-expanded="false"
+                            class="flex min-h-14 w-full items-center justify-between gap-4 px-5 py-4 text-left font-medium transition-colors hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-red-500 sm:px-6 sm:py-5"
                         >
                             <span>Product Details</span>
                             <span class="text-xl transition-transform">+</span>
                         </button>
-                        <div class="accordion-content px-6 pb-6 hidden">
+                        <div class="accordion-content hidden px-5 pb-5 sm:px-6 sm:pb-6">
                             <table class="w-full text-sm">
                                 <tr class="border-b">
                                     <td class="py-3 font-medium w-1/3">Material</td>
@@ -193,12 +197,12 @@
                     <!-- Care Instructions -->
                     {% if product.wash_care %}
                     <div class="border border-gray-200 rounded-2xl overflow-hidden">
-                        <button onclick="toggleAccordion(this)" 
-                                class="w-full px-6 py-5 text-left font-medium flex justify-between items-center hover:bg-gray-50">
+                        <button type="button" onclick="toggleAccordion(this)" aria-expanded="false"
+                                class="flex min-h-14 w-full items-center justify-between gap-4 px-5 py-4 text-left font-medium transition-colors hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-red-500 sm:px-6 sm:py-5">
                             <span>Care Instructions</span>
                             <span class="text-xl transition-transform">+</span>
                         </button>
-                        <div class="accordion-content px-6 pb-6 text-gray-600 hidden">
+                        <div class="accordion-content hidden px-5 pb-5 text-gray-600 sm:px-6 sm:pb-6">
                             {{ product.wash_care|linebreaks }}
                         </div>
                     </div>

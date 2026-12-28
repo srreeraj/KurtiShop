@@ -35,6 +35,8 @@ CSRF_TRUSTED_ORIGINS = env.list(
 # HTTPS / SECURITY
 # ============================================================
 
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
 SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=True)
 
 SESSION_COOKIE_SECURE = env.bool("SESSION_COOKIE_SECURE", default=True)

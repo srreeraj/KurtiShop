@@ -38,6 +38,7 @@ function updateUrl() {
     const params = getUrlParams();
     if (currentColorId) params.set('color', currentColorId);
     if (currentVariantId) params.set('variant', currentVariantId);
+    else params.delete('variant');
 
     const qty = parseInt(document.getElementById('quantity')?.value) || 1;
     if (qty > 1) params.set('qty', qty);
@@ -50,12 +51,26 @@ function updateUrl() {
 // ===================== COLOR & SIZE SELECTION =====================
 function selectColor(btn, colorId) {
     currentColorId = parseInt(colorId);
+    currentVariantId = null;
+    currentStock = 0;
+    resetQuantity();
+    document.getElementById('stock-info').textContent = '';
+
+    const addButton = document.getElementById('add-to-cart-btn');
+    if (addButton) {
+        addButton.disabled = true;
+        addButton.textContent = 'SELECT A SIZE';
+    }
 
     // UI Update
     document.querySelectorAll('.color-swatch').forEach(b => {
-        b.classList.remove('border-red-600', 'ring-2', 'ring-red-200');
+        b.classList.remove('border-red-600', 'bg-red-50', 'ring-2', 'ring-red-200');
+        b.classList.add('border-gray-200');
+        b.setAttribute('aria-pressed', 'false');
     });
+    btn.classList.remove('border-gray-200');
     btn.classList.add('border-red-600', 'ring-2', 'ring-red-200');
+    btn.setAttribute('aria-pressed', 'true');
 
     const selected = colorData.find(c => c.color.id === currentColorId);
     if (!selected) return;
@@ -77,11 +92,14 @@ function rebuildThumbnails(images) {
     container.innerHTML = '';
 
     images.forEach((img, index) => {
-        const div = document.createElement('div');
-        div.className = `thumbnail cursor-pointer rounded-xl overflow-hidden border-2 border-transparent hover:border-red-400 transition-all ${index === 0 ? 'border-red-600' : ''}`;
-        div.innerHTML = `<img src="${img.image.url}" class="w-full aspect-square object-cover">`;
-        div.onclick = () => changeMainImage(div);
-        container.appendChild(div);
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = `thumbnail aspect-square w-16 shrink-0 cursor-pointer overflow-hidden rounded-xl border-2 border-transparent transition-all hover:border-red-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 sm:w-full ${index === 0 ? 'border-red-600' : ''}`;
+        button.setAttribute('aria-label', `View product image ${index + 1}`);
+        button.setAttribute('aria-pressed', index === 0 ? 'true' : 'false');
+        button.innerHTML = `<img src="${img.image.url}" alt="" class="h-full w-full object-cover">`;
+        button.onclick = () => changeMainImage(button);
+        container.appendChild(button);
     });
 }
 
@@ -91,11 +109,15 @@ function updateSizes(variants) {
 
     variants.forEach(variant => {
         const btn = document.createElement('button');
-        btn.className = `px-6 py-3 border-2 rounded-2xl font-medium transition-all ${
+        btn.type = 'button';
+        btn.className = `min-h-11 rounded-xl border-2 px-4 py-2.5 font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 sm:rounded-2xl sm:px-6 sm:py-3 ${
             variant.stock > 0 ? 'border-gray-300 hover:border-red-600' : 'border-gray-200 text-gray-400 line-through cursor-not-allowed'
         }`;
         btn.textContent = variant.size.name;
         btn.dataset.variantId = variant.id;
+        btn.disabled = variant.stock <= 0;
+        btn.setAttribute('aria-label', `${variant.size.name}${variant.stock > 0 ? '' : ', out of stock'}`);
+        btn.setAttribute('aria-pressed', 'false');
 
         if (variant.stock > 0) {
             btn.onclick = () => selectSize(btn, variant.id, variant.stock);
@@ -110,17 +132,28 @@ function selectSize(btn, variantId, stock) {
 
     document.querySelectorAll('#size-options button').forEach(b => {
         b.classList.remove('border-red-600', 'bg-red-50');
+        b.setAttribute('aria-pressed', 'false');
     });
     btn.classList.add('border-red-600', 'bg-red-50');
+    btn.setAttribute('aria-pressed', 'true');
 
     resetQuantity();
+    const addButton = document.getElementById('add-to-cart-btn');
+    if (addButton) {
+        addButton.disabled = false;
+        addButton.textContent = 'ADD TO CART';
+    }
     updateUrl();
 }
 
 // ===================== IMAGE GALLERY =====================
 function changeMainImage(thumb) {
-    document.querySelectorAll('.thumbnail').forEach(t => t.classList.remove('border-red-600'));
+    document.querySelectorAll('.thumbnail').forEach(t => {
+        t.classList.remove('border-red-600');
+        t.setAttribute('aria-pressed', 'false');
+    });
     thumb.classList.add('border-red-600');
+    thumb.setAttribute('aria-pressed', 'true');
     document.getElementById('main-image').src = thumb.querySelector('img').src;
 }
 
@@ -184,7 +217,7 @@ function addToCartDetail() {
         return;
     }
 
-    const addBtn = document.querySelector('button[onclick="addToCartDetail()"]');
+    const addBtn = document.getElementById('add-to-cart-btn');
     const originalText = addBtn.textContent;
 
     addBtn.textContent = "ADDING...";
@@ -302,7 +335,9 @@ function toggleAccordion(btn) {
     const icon = btn.querySelector('span:last-child');
 
     content.classList.toggle('hidden');
-    icon.textContent = content.classList.contains('hidden') ? '+' : '-';
+    const isExpanded = !content.classList.contains('hidden');
+    btn.setAttribute('aria-expanded', isExpanded);
+    icon.textContent = isExpanded ? '−' : '+';
 }
 
 // ===================== PINCODE CHECKER =====================
