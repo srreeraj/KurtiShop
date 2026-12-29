@@ -1,19 +1,26 @@
-<!-- Edit Modal -->
-<div id="editModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden">
+<div id="editModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-gray-950/60 p-4 backdrop-blur-sm"
+     role="dialog" aria-modal="true" aria-labelledby="edit-modal-title" aria-describedby="edit-modal-description">
+    <div class="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl">
+        <div class="flex flex-shrink-0 items-start justify-between border-b border-gray-100 px-6 py-5 sm:px-8">
+            <div class="flex items-start gap-4">
+                <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+                    <i data-lucide="folder-pen" class="h-6 w-6" aria-hidden="true"></i>
+                </div>
 
-        <!-- Sticky header -->
-        <div class="flex justify-between items-center px-8 py-6 border-b border-gray-100 flex-shrink-0">
-            <h2 id="edit-modal-title" class="text-2xl font-semibold text-gray-900">Edit Category</h2>
-            <button onclick="closeEditModal()" class="text-gray-400 hover:text-gray-600">
-                <i data-lucide="x" class="w-6 h-6"></i>
+                <div>
+                    <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-blue-600">Catalog management</p>
+                    <h2 id="edit-modal-title" class="text-xl font-semibold text-gray-900 sm:text-2xl">Edit category</h2>
+                    <p id="edit-modal-description" class="mt-1 text-sm text-gray-500">Update the details customers see in your store.</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeEditModal()" aria-label="Close edit category dialog"
+                    class="ml-4 rounded-xl p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <i data-lucide="x" class="h-5 w-5" aria-hidden="true"></i>
             </button>
         </div>
 
-        <!-- Scrollable body -->
-        <div class="overflow-y-auto px-8 py-6">
+        <div class="overflow-y-auto bg-gray-50/70 px-6 py-6 sm:px-8">
             {% include "dashboard/categories/_category_form.html" with form_action="#" form_id="edit-form" submit_text="Update Category" %}
         </div>
-
     </div>
 </div>
