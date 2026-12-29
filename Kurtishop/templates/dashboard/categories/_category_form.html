@@ -4,155 +4,122 @@
       method="post"
       action="{{ form_action }}"
       enctype="multipart/form-data"
-      class="space-y-6">
+      class="space-y-5">
 
     {% csrf_token %}
 
-    <!-- Name -->
-    <div>
-        <label for="{{ form.name.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1.5">
-            Category Name <span class="text-red-500">*</span>
-        </label>
+    {% if form.non_field_errors %}
+        <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+            {{ form.non_field_errors }}
+        </div>
+    {% endif %}
 
-        {{ form.name }}
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
+        <div class="mb-5">
+            <h3 class="text-sm font-semibold text-gray-900">Category details</h3>
+            <p class="mt-1 text-sm text-gray-500">Choose a clear name and organize it in your catalog.</p>
+        </div>
 
-        {% if form.name.errors %}
-            <p class="mt-1 text-sm text-red-600">
-                {{ form.name.errors.0 }}
-            </p>
-        {% endif %}
+        <div class="space-y-5">
+            <div>
+                <label for="{{ form.name.id_for_label }}" class="mb-1.5 block text-sm font-medium text-gray-700">
+                    Category name <span class="text-red-600" aria-hidden="true">*</span>
+                    <span class="sr-only">(required)</span>
+                </label>
+                {{ form.name }}
+                <p class="mt-1.5 text-xs text-gray-500">Use a short, recognizable name customers will understand.</p>
+                {% if form.name.errors %}
+                    <p class="mt-1.5 text-sm text-red-600" role="alert">{{ form.name.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <label for="{{ form.parent.id_for_label }}" class="mb-1.5 block text-sm font-medium text-gray-700">
+                    Parent category <span class="font-normal text-gray-400">(optional)</span>
+                </label>
+                {{ form.parent }}
+                <p class="mt-1.5 text-xs text-gray-500">Choose a parent to make this a subcategory, or leave it at root level.</p>
+                {% if form.parent.errors %}
+                    <p class="mt-1.5 text-sm text-red-600" role="alert">{{ form.parent.errors.0 }}</p>
+                {% endif %}
+            </div>
+        </div>
     </div>
 
-    <!-- Parent -->
-    <div>
-        <label for="{{ form.parent.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1.5">
-            Parent Category
-        </label>
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
+        <div class="mb-4">
+            <h3 class="text-sm font-semibold text-gray-900">Category image</h3>
+            <p class="mt-1 text-sm text-gray-500">An image helps customers recognize this category. This is optional.</p>
+        </div>
 
-        {{ form.parent }}
-
-        {% if form.parent.errors %}
-            <p class="mt-1 text-sm text-red-600">
-                {{ form.parent.errors.0 }}
-            </p>
-        {% endif %}
-    </div>
-
-    <!-- Image -->
-    <div>
-        <label for="{{ form.image.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1.5">
-            Image
-        </label>
-
-        <div id="image-preview-container" class="mb-4">
+        <div id="{{ form_id }}-image-preview" class="mb-4">
             {% if form.instance.image %}
                 <img
-                    id="current-image"
                     src="{{ form.instance.image.url }}"
-                    class="w-32 h-32 object-cover rounded-2xl border border-gray-200"
-                    alt="Category Image">
+                    class="h-24 w-24 rounded-xl border border-gray-200 object-cover"
+                    alt="Current category image">
             {% else %}
-                <div id="image-placeholder"
-                     class="w-32 h-32 bg-gray-100 rounded-2xl flex items-center justify-center border border-dashed border-gray-300">
-                    <i data-lucide="image" class="w-8 h-8 text-gray-400"></i>
+                <div class="flex h-24 w-24 items-center justify-center rounded-xl border border-dashed border-gray-300 bg-gray-50">
+                    <i data-lucide="image" class="h-8 w-8 text-gray-400" aria-hidden="true"></i>
                 </div>
             {% endif %}
         </div>
 
-        {{ form.image }}
-
-        {% if form.image.errors %}
-            <p class="mt-1 text-sm text-red-600">
-                {{ form.image.errors.0 }}
-            </p>
-        {% endif %}
-    </div>
-
-    <!-- Description -->
-    <div>
-        <label for="{{ form.description.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1.5">
-            Description
+        <label for="{{ form.image.id_for_label }}" class="mb-1.5 block text-sm font-medium text-gray-700">
+            Upload image <span class="font-normal text-gray-400">(optional)</span>
         </label>
-
-        {{ form.description }}
-
-        {% if form.description.errors %}
-            <p class="mt-1 text-sm text-red-600">
-                {{ form.description.errors.0 }}
-            </p>
+        {{ form.image }}
+        <p class="mt-1.5 text-xs text-gray-500">Choose a clear image that represents this category.</p>
+        {% if form.image.errors %}
+            <p class="mt-1.5 text-sm text-red-600" role="alert">{{ form.image.errors.0 }}</p>
         {% endif %}
     </div>
 
-    <!-- Active Toggle -->
-    <div class="flex items-center justify-between border-t pt-4">
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
+        <label for="{{ form.description.id_for_label }}" class="mb-1.5 block text-sm font-medium text-gray-700">
+            Description <span class="font-normal text-gray-400">(optional)</span>
+        </label>
+        {{ form.description }}
+        <p class="mt-1.5 text-xs text-gray-500">Add a little context about the products in this category.</p>
+        {% if form.description.errors %}
+            <p class="mt-1.5 text-sm text-red-600" role="alert">{{ form.description.errors.0 }}</p>
+        {% endif %}
+    </div>
+
+    <div class="flex items-center justify-between gap-4 rounded-2xl border border-gray-200 bg-white p-5 sm:px-6">
         <div>
-            <label class="text-sm font-medium text-gray-700">
-                Active Status
-            </label>
-            <p class="text-xs text-gray-500">
-                Show this category in the store
-            </p>
+            <label for="{{ form_id }}-is-active" class="text-sm font-semibold text-gray-900">Show in store</label>
+            <p id="{{ form_id }}-is-active-help" class="mt-1 text-sm text-gray-500">Customers can browse this category while it is active.</p>
         </div>
-
-        <label class="relative inline-flex items-center cursor-pointer">
-
+        <label class="relative inline-flex flex-shrink-0 cursor-pointer items-center">
             <input
                 type="checkbox"
                 id="{{ form_id }}-is-active"
                 name="is_active"
                 value="true"
                 class="sr-only peer"
+                aria-describedby="{{ form_id }}-is-active-help"
                 {% if form.instance.is_active %}checked{% endif %}>
-
-            <div
-                class="relative w-11 h-6 bg-gray-200 rounded-full
-                       peer-focus:ring-4 peer-focus:ring-red-300
-                       peer-checked:bg-red-600
-                       after:absolute
-                       after:top-[2px]
-                       after:left-[2px]
-                       after:h-5
-                       after:w-5
-                       after:rounded-full
-                       after:bg-white
-                       after:border
-                       after:border-gray-300
-                       after:transition-all
-                       peer-checked:after:translate-x-full">
-            </div>
-
+            <span class="relative h-6 w-11 rounded-full bg-gray-200 transition peer-focus:ring-4 peer-focus:ring-red-100 peer-checked:bg-red-600 after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all peer-checked:after:translate-x-full" aria-hidden="true"></span>
         </label>
     </div>
 
-    <!-- Buttons -->
-    <div class="flex justify-end gap-3 pt-4 border-t">
-
+    <div class="flex flex-col-reverse gap-3 border-t border-gray-200 pt-5 sm:flex-row sm:justify-end">
         {% if form_id == "create-form" %}
-            <button
-                type="button"
-                onclick="closeCreateModal()"
-                class="px-6 py-3 rounded-2xl border border-gray-200 hover:bg-gray-50 transition">
+            <button type="button" onclick="closeCreateModal()"
+                    class="rounded-xl border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
                 Cancel
             </button>
         {% else %}
-            <button
-                type="button"
-                onclick="closeEditModal()"
-                class="px-6 py-3 rounded-2xl border border-gray-200 hover:bg-gray-50 transition">
+            <button type="button" onclick="closeEditModal()"
+                    class="rounded-xl border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
                 Cancel
             </button>
         {% endif %}
-
-        <button
-            type="submit"
-            class="inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white px-8 py-3 rounded-2xl font-medium transition">
-
-            <i data-lucide="save" class="w-4 h-4"></i>
-
+        <button type="submit"
+                class="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
+            <i data-lucide="save" class="h-4 w-4" aria-hidden="true"></i>
             {{ submit_text|default:"Save Category" }}
-
         </button>
-
     </div>
-
 </form>

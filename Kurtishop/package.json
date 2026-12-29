@@ -1,0 +1,10 @@
+{
+  "name": "kurtishop-assets",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss --input ./static/css/tailwind.input.css --output ./static/css/tailwind.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  }
+}

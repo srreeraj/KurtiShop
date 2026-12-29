@@ -96,6 +96,8 @@ class ProductDetailPageTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'href="/static/css/tailwind.css"')
+        self.assertNotContains(response, "cdn.tailwindcss.com")
         self.assertContains(response, 'id="add-to-cart-btn"')
         self.assertContains(response, "flex-col gap-4 sm:flex-row")
         self.assertContains(response, 'aria-pressed="true"')
