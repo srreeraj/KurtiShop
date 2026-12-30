@@ -37,10 +37,17 @@
                 </span>
             </td>
             <td class="px-6 py-4 text-right">
-                <a href="{% url 'orders_dashboard:order_detail' order.order_number %}"
-                   class="text-gray-500 hover:text-red-600 inline-flex items-center gap-1 text-sm font-medium">
-                    View <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                </a>
+                <div class="inline-flex items-center gap-3">
+                    <a href="{% url 'orders_dashboard:download_packing_invoice' order.order_number %}"
+                       class="text-red-600 hover:text-red-700 text-sm font-medium"
+                       aria-label="Download A5 packing invoice for {{ order.order_number }}">
+                        Packing copy
+                    </a>
+                    <a href="{% url 'orders_dashboard:order_detail' order.order_number %}"
+                       class="text-gray-500 hover:text-red-600 inline-flex items-center gap-1 text-sm font-medium">
+                        View <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
             </td>
         </tr>
         {% empty %}

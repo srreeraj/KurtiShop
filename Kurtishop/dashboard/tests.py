@@ -126,6 +126,39 @@ class DashboardOverviewTests(TestCase):
         self.assertContains(response, "No paid sales in this period.")
         self.assertEqual(response.context["sales_axis_ticks"][0]["label"], "₹0")
 
+    def test_staff_can_download_a5_packing_invoice(self):
+        order = self.create_order("ORD-PACKING1", Decimal("160.00"))
+        self.create_order_item(order)
+
+        response = self.client.get(
+            reverse(
+                "orders_dashboard:download_packing_invoice",
+                args=[order.order_number],
+            )
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/pdf")
+        self.assertIn(
+            f'filename="Packing_Invoice_{order.order_number}.pdf"',
+            response["Content-Disposition"],
+        )
+        self.assertTrue(b"".join(response.streaming_content).startswith(b"%PDF-"))
+
+    def test_order_list_links_to_each_packing_invoice(self):
+        order = self.create_order("ORD-PACKING2", Decimal("160.00"))
+
+        response = self.client.get(reverse("orders_dashboard:order_list"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            reverse(
+                "orders_dashboard:download_packing_invoice",
+                args=[order.order_number],
+            ),
+        )
+
     def test_dashboard_shows_returns_and_low_stock_alerts(self):
         order = self.create_order(
             "ORD-RETURN1",

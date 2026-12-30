@@ -5,7 +5,7 @@ from django.core.paginator import Paginator
 from django.db.models import Q
 from django.db import transaction
 from django.http import FileResponse, Http404
-from .invoice import generate_invoice_pdf
+from .invoice import generate_invoice_pdf, generate_packing_invoice_pdf
 from .models import Order, OrderStatusHistory, ReturnRequest, ReturnRequestItem
 from .dashboard_forms import OrderStatusUpdateForm
 from django.utils import timezone
@@ -191,6 +191,21 @@ def download_invoice(request, order_number):
         filename=f"Invoice_{order.order_number}.pdf",
         content_type="application/pdf",
     )
+
+
+@login_required
+@user_passes_test(lambda u: u.is_staff)
+def download_packing_invoice(request, order_number):
+    order = get_object_or_404(Order, order_number=order_number)
+    pdf_file = generate_packing_invoice_pdf(order)
+
+    return FileResponse(
+        pdf_file,
+        as_attachment=True,
+        filename=f"Packing_Invoice_{order.order_number}.pdf",
+        content_type="application/pdf",
+    )
+
 
 @login_required
 @user_passes_test(lambda u: u.is_staff)
