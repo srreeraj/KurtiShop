@@ -78,6 +78,8 @@ class DashboardOverviewTests(TestCase):
 
     def test_sales_kpis_include_only_paid_non_cancelled_orders_in_period(self):
         paid_order = self.create_order("ORD-PAID01", Decimal("200.00"))
+        paid_order.created_at = timezone.now().replace(hour=12, minute=0, second=0)
+        paid_order.save(update_fields=["created_at"])
         cancelled_order = self.create_order(
             "ORD-CANCEL1",
             Decimal("500.00"),
@@ -111,6 +113,18 @@ class DashboardOverviewTests(TestCase):
         self.assertEqual(response.context["average_order_value"], Decimal("200.00"))
         self.assertEqual(len(response.context["top_products"]), 1)
         self.assertEqual(response.context["top_products"][0]["units_sold"], 2)
+        self.assertEqual(response.context["sales_axis_ticks"][0]["value"], Decimal("200"))
+        self.assertEqual(response.context["sales_chart"][-1]["height_percent"], 100)
+        self.assertTrue(response.context["has_sales_chart_data"])
+        self.assertContains(response, "Each bar represents one day")
+
+    def test_sales_chart_shows_clear_empty_state(self):
+        response = self.client.get(reverse("dashboard:home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.context["has_sales_chart_data"])
+        self.assertContains(response, "No paid sales in this period.")
+        self.assertEqual(response.context["sales_axis_ticks"][0]["label"], "₹0")
 
     def test_dashboard_shows_returns_and_low_stock_alerts(self):
         order = self.create_order(
