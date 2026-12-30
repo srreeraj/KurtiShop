@@ -51,6 +51,34 @@ def dashboard_login(request):
     )
 
 
+def _sales_axis(max_daily_sales):
+    if max_daily_sales <= 0:
+        return Decimal("1.00"), [
+            {"label": "₹0", "value": Decimal("0.00")}
+            for _ in range(5)
+        ]
+
+    rough_step = max_daily_sales / 4
+    magnitude = max(rough_step.adjusted(), -2)
+    base = Decimal(10) ** magnitude
+    normalized_step = rough_step / base
+    multiplier = next(
+        factor for factor in (1, 2, 5, 10) if factor >= normalized_step
+    )
+    step = base * multiplier
+    scale = step * 4
+    ticks = []
+    for index in range(5):
+        value = scale - step * index
+        label = (
+            f"₹{value:,.0f}"
+            if value == value.to_integral_value()
+            else f"₹{value:,.2f}"
+        )
+        ticks.append({"label": label, "value": value})
+    return scale, ticks
+
+
 @login_required
 @user_passes_test(lambda u : u.is_staff)
 def dashboard_home(request):
@@ -92,15 +120,12 @@ def dashboard_home(request):
         .annotate(sales=Sum("grand_total"))
     }
     max_daily_sales = max(daily_sales.values(), default=Decimal("0.00"))
+    chart_scale, sales_axis_ticks = _sales_axis(max_daily_sales)
     sales_chart = []
     for day_offset in range(SALES_PERIODS[period]):
         day = start_date + timedelta(days=day_offset)
         sales = daily_sales.get(day, Decimal("0.00"))
-        height_percent = (
-            int((sales * 100 / max_daily_sales).quantize(Decimal("1")))
-            if max_daily_sales
-            else 0
-        )
+        height_percent = int((sales * 100 / chart_scale).quantize(Decimal("1")))
         sales_chart.append({
             "date": day,
             "sales": sales,
@@ -174,6 +199,8 @@ def dashboard_home(request):
         "paid_order_count": paid_order_count,
         "average_order_value": average_order_value,
         "sales_chart": sales_chart,
+        "sales_axis_ticks": sales_axis_ticks,
+        "has_sales_chart_data": max_daily_sales > 0,
         "top_products": top_products,
         "recent_orders": Order.objects.order_by("-created_at")[:8],
         "orders_to_fulfill": orders_to_fulfill,
