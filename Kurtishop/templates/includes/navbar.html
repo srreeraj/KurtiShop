@@ -5,6 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&display=swap" rel="stylesheet">
 
 {% url 'home' as home_url %}
+{% url 'product_list' as product_list_url %}
 {% if request.path == home_url %}
   {% comment %} transparent / white-text initial state {% endcomment %}
 {% endif %}
@@ -19,7 +20,7 @@
     <!-- LEFT: hamburger -->
     <div class="flex items-center min-w-0 flex-1 contents lg:contents lg:justify-start">
       <button id="hamburger-btn"
-              class="lg:hidden flex flex-col justify-center items-center gap-[5px] p-2 -ml-2 transition-colors duration-[400ms]
+              class="hidden lg:hidden flex-col justify-center items-center gap-[5px] p-2 -ml-2 transition-colors duration-[400ms]
                      {% if request.path == home_url %}text-white{% else %}text-[#C1121F]{% endif %}"
               aria-label="Open menu">
         <span class="block w-6 h-[1.5px] bg-current transition-all duration-[400ms]"></span>
@@ -168,6 +169,75 @@
       </div>
     </div>
 
+  </div>
+</nav>
+
+<!-- MOBILE BOTTOM NAVIGATION -->
+<nav aria-label="Mobile navigation"
+     class="fixed inset-x-0 bottom-0 z-40 rounded-t-2xl border-t border-rose-100/80 bg-white/95 shadow-[0_-8px_30px_rgba(28,25,23,0.08)] backdrop-blur-xl pb-[env(safe-area-inset-bottom)] lg:hidden">
+  <div class="mx-auto grid h-16 max-w-lg grid-cols-5 px-1">
+    <a href="{% url 'home' %}"
+       {% if request.path == home_url %}aria-current="page"{% endif %}
+       class="group flex min-w-0 flex-col items-center justify-center gap-0.5 text-[10px] font-medium tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C1121F] {% if request.path == home_url %}text-[#C1121F]{% else %}text-gray-500 hover:text-[#C1121F]{% endif %}">
+      <span class="flex h-9 w-11 items-center justify-center rounded-2xl transition-colors group-hover:bg-rose-50 {% if request.path == home_url %}bg-rose-50{% endif %}">
+        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>
+        </svg>
+      </span>
+      <span class="{% if request.path == home_url %}font-semibold{% endif %}">Home</span>
+    </a>
+
+    <a href="{{ product_list_url }}"
+       {% if request.path == product_list_url %}aria-current="page"{% endif %}
+       class="group flex min-w-0 flex-col items-center justify-center gap-0.5 text-[10px] font-medium tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C1121F] {% if request.path == product_list_url %}text-[#C1121F]{% else %}text-gray-500 hover:text-[#C1121F]{% endif %}">
+      <span class="flex h-9 w-11 items-center justify-center rounded-2xl transition-colors group-hover:bg-rose-50 {% if request.path == product_list_url %}bg-rose-50{% endif %}">
+        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 8h14l1 12H4L5 8Z"/>
+          <path d="M9 8V6a3 3 0 0 1 6 0v2"/>
+          <path d="M9 12h.01M15 12h.01"/>
+        </svg>
+      </span>
+      <span class="{% if request.path == product_list_url %}font-semibold{% endif %}">Shop</span>
+    </a>
+
+    <button id="mobile-search-btn" type="button"
+            class="group flex min-w-0 flex-col items-center justify-center gap-0.5 text-[10px] font-medium tracking-wide text-gray-500 transition-colors hover:text-[#C1121F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C1121F]"
+            aria-label="Search products" title="Search products">
+      <span class="flex h-9 w-11 items-center justify-center rounded-2xl transition-colors group-hover:bg-rose-50">
+        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="10.8" cy="10.8" r="7.3"/>
+          <path d="m16.2 16.2 4.3 4.3"/>
+        </svg>
+      </span>
+      <span>Search</span>
+    </button>
+
+    <button id="mobile-cart-btn" type="button"
+            class="group relative flex min-w-0 flex-col items-center justify-center gap-0.5 text-[10px] font-medium tracking-wide text-gray-500 transition-colors hover:text-[#C1121F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C1121F]"
+            aria-label="Open shopping cart" title="Open shopping cart">
+      <span class="relative flex h-9 w-11 items-center justify-center rounded-2xl transition-colors group-hover:bg-rose-50">
+        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 8h14l1 12H4L5 8Z"/>
+          <path d="M9 8V6a3 3 0 0 1 6 0v2"/>
+        </svg>
+        <span id="mobile-cart-count"
+              class="absolute right-0 top-0 hidden h-4 min-w-4 items-center justify-center rounded-full bg-[#C1121F] px-1 text-[9px] font-bold text-white ring-2 ring-white">
+          0
+        </span>
+      </span>
+      <span>Cart</span>
+    </button>
+
+    <button id="mobile-menu-btn" type="button"
+            class="group flex min-w-0 flex-col items-center justify-center gap-0.5 text-[10px] font-medium tracking-wide text-gray-500 transition-colors hover:text-[#C1121F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C1121F]"
+            aria-label="Open menu" aria-controls="mobile-drawer" aria-expanded="false" title="Open menu">
+      <span class="mobile-menu-icon flex h-9 w-11 items-center justify-center rounded-2xl transition-colors group-hover:bg-rose-50">
+        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </span>
+      <span>Menu</span>
+    </button>
   </div>
 </nav>
 

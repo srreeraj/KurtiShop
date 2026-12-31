@@ -28,9 +28,12 @@ function swap(el, addList, removeList) {
 function initNavbar() {
     const navbar = document.getElementById('main-navbar');
     const hamburgerBtn = document.getElementById('hamburger-btn');
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
     const logo = document.getElementById('nav-logo');
     const searchBtn = document.getElementById('search-btn');
+    const mobileSearchBtn = document.getElementById('mobile-search-btn');
     const cartBtn = document.getElementById('cart-btn');
+    const mobileCartBtn = document.getElementById('mobile-cart-btn');
     const navLinks = document.querySelectorAll('[data-nav-link]');
     const drawer = document.getElementById('mobile-drawer');
     const overlay = document.getElementById('drawer-overlay');
@@ -77,6 +80,11 @@ function initNavbar() {
         drawer.classList.add('translate-x-0');
         overlay.classList.remove('opacity-0', 'pointer-events-none');
         overlay.classList.add('opacity-100', 'pointer-events-auto');
+        mobileMenuBtn.setAttribute('aria-expanded', 'true');
+        mobileMenuBtn.setAttribute('aria-label', 'Close menu');
+        mobileMenuBtn.setAttribute('title', 'Close menu');
+        mobileMenuBtn.classList.add('text-[#C1121F]');
+        mobileMenuBtn.querySelector('.mobile-menu-icon').classList.add('bg-rose-50');
         document.body.style.overflow = 'hidden';
     }
     function closeDrawer() {
@@ -84,10 +92,16 @@ function initNavbar() {
         drawer.classList.remove('translate-x-0');
         overlay.classList.add('opacity-0', 'pointer-events-none');
         overlay.classList.remove('opacity-100', 'pointer-events-auto');
+        mobileMenuBtn.setAttribute('aria-expanded', 'false');
+        mobileMenuBtn.setAttribute('aria-label', 'Open menu');
+        mobileMenuBtn.setAttribute('title', 'Open menu');
+        mobileMenuBtn.classList.remove('text-[#C1121F]');
+        mobileMenuBtn.querySelector('.mobile-menu-icon').classList.remove('bg-rose-50');
         document.body.style.overflow = '';
     }
 
     hamburgerBtn.addEventListener('click', openDrawer);
+    mobileMenuBtn.addEventListener('click', openDrawer);
     closeBtn.addEventListener('click', closeDrawer);
     overlay.addEventListener('click', closeDrawer);
 
@@ -106,6 +120,15 @@ function initNavbar() {
             searchInput.focus();
         }
     });
+    mobileSearchBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (!searchInput.classList.contains('opacity-100')) {
+            searchBtn.click();
+        } else {
+            searchInput.focus();
+        }
+    });
+    mobileCartBtn.addEventListener('click', () => cartBtn.click());
 
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
@@ -195,16 +218,21 @@ function initSearch() {
 // ===================== CART COUNT =====================
 function updateCartCount(count) {
     const cartCountEl = document.getElementById('cart-count');
-    if (!cartCountEl) return;
-
     const newCount = parseInt(count) || 0;
-    cartCountEl.textContent = newCount;
+    const countElements = [
+        cartCountEl,
+        document.getElementById('mobile-cart-count'),
+    ].filter(Boolean);
 
-    if (newCount > 0) {
+    countElements.forEach((countEl) => {
+        countEl.textContent = newCount;
+        countEl.classList.toggle('hidden', countEl.id === 'mobile-cart-count' && newCount === 0);
+        countEl.classList.toggle('flex', countEl.id === 'mobile-cart-count' && newCount > 0);
+    });
+
+    if (newCount > 0 && cartCountEl) {
         cartCountEl.classList.add('scale-125');
-        setTimeout(() => {
-            cartCountEl.classList.remove('scale-125');
-        }, 300);
+        setTimeout(() => cartCountEl.classList.remove('scale-125'), 300);
     }
 }
 
